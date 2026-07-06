@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Doomsday Trainer</title>
+    <!-- We link our CSS file here so the browser knows how to style our app -->
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <!-- The main container for our app -->
+    <div class="app-container">
+      <header>
+        <h1>Doomsday Trainer</h1>
+        <p>Master Conway's algorithm and calculate the day of the week for any date!</p>
+        <button id="info-btn" class="info-btn">How does it work?</button>
+      </header>
+
+      <main>
+        <!-- Game Mode Selection Dashboard -->
+        <div class="mode-selector" style="display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-bottom: 25px;">
+          <button class="mode-btn active" data-mode="full">Full Date</button>
+          <button class="mode-btn" data-mode="century">Century Drill</button>
+          <button class="mode-btn" data-mode="year">Year Drill (Odd+11)</button>
+          <button class="mode-btn" data-mode="target">Target Date Drill</button>
+        </div>
+
+        <!-- This is where we will display the random date -->
+        <div class="date-display">
+          <h2 id="date-text">Press Start</h2>
+        </div>
+
+        <!-- Feedback section (Correct/Incorrect) -->
+        <div id="feedback" class="feedback hidden">Ready!</div>
+
+        <!-- The buttons for the user to guess the day -->
+        <div class="controls">
+          <button class="day-btn" data-day="0">Sun</button>
+          <button class="day-btn" data-day="1">Mon</button>
+          <button class="day-btn" data-day="2">Tue</button>
+          <button class="day-btn" data-day="3">Wed</button>
+          <button class="day-btn" data-day="4">Thu</button>
+          <button class="day-btn" data-day="5">Fri</button>
+          <button class="day-btn" data-day="6">Sat</button>
+        </div>
+        
+
+      </main>
+
+      <footer>
+        <div class="score-board">
+          <p id="score-text">0 wins &bull; 0 losses</p>
+        </div>
+      </footer>
+    </div>
+
+    <!-- The Rules Modal / Popup -->
+    <div id="rules-modal" class="modal hidden">
+      <div class="modal-content">
+        <button id="close-modal-btn" class="close-btn">&times;</button>
+        <h2>The Doomsday Rule</h2>
+        <div class="rules-text" style="max-height: 60vh; overflow-y: auto; padding-right: 15px;">
+          <p>The Doomsday Method is a mental math trick developed by mathematician John Conway that allows you to calculate the weekday of any date in history. It works because a set of easy-to-remember dates always falls on the exact same weekday each year, called that year's "Doomsday".</p>
+          <p>Here is the easiest way to learn it step-by-step.</p>
+
+          <h3 style="color:#38bdf8; margin-top:15px; margin-bottom:5px;">Step 1: Learn the Weekday Numbers</h3>
+          <p>Always keep your math between 0 and 6 by subtracting multiples of 7 (e.g., if you get 9, 9 - 7 = 2).</p>
+          <ul style="list-style:none; padding-left:0; margin-bottom:15px;">
+            <li>0 = Sunday</li>
+            <li>1 = Monday</li>
+            <li>2 = Tuesday</li>
+            <li>3 = Wednesday</li>
+            <li>4 = Thursday</li>
+            <li>5 = Friday</li>
+            <li>6 = Saturday</li>
+          </ul>
+
+          <h3 style="color:#38bdf8; margin-top:15px; margin-bottom:5px;">Step 2: Find the Century Anchor Day</h3>
+          <p>The Gregorian calendar repeats exactly every 400 years! To find the anchor for <strong>any</strong> century, divide the century number by 4 and look at the remainder:</p>
+          <ul style="list-style:none; padding-left:0; margin-bottom:15px;">
+            <li><strong>Remainder 0</strong> (e.g. 2000s, 1600s, 1200s): Tuesday (2)</li>
+            <li><strong>Remainder 1</strong> (e.g. 2100s, 1700s, 1300s): Sunday (0)</li>
+            <li><strong>Remainder 2</strong> (e.g. 1800s, 1400s, 1000s): Friday (5)</li>
+            <li><strong>Remainder 3</strong> (e.g. 1900s, 1500s, 1100s): Wednesday (3)</li>
+          </ul>
+
+          <h3 style="color:#38bdf8; margin-top:15px; margin-bottom:5px;">Step 3: Find the "Doomsday" for the Specific Year</h3>
+          <p>To find the Doomsday of a specific year, use the <strong>"Odd + 11"</strong> shortcut on the last two digits of the year (let's call it Y):</p>
+          <ol style="margin-left: 20px; margin-bottom:15px;">
+            <li>If Y is odd, add 11. If it is even, do nothing.</li>
+            <li>Divide that number by 2.</li>
+            <li>If the result is odd, add 11 again. If even, do nothing.</li>
+            <li><strong>Find the gap to the next multiple of 7.</strong><br>
+            <span style="color:#94a3b8; font-size:0.9em;">(Multiples of 7 are 7, 14, 21, 28, 35, 42, etc. If your number is 24, the next multiple is 28. The gap between 24 and 28 is <strong>4</strong>).</span></li>
+            <li>Add that gap to your Century Anchor Day. The result is the year's Doomsday!</li>
+          </ol>
+
+          <h3 style="color:#38bdf8; margin-top:15px; margin-bottom:5px;">Step 4: Pair with the Nearest Anchor Date</h3>
+          <p>Every year, these specific dates will match the year's Doomsday exactly:</p>
+          <table style="width:100%; text-align:left; border-collapse: collapse; margin-bottom: 20px; font-size:0.9em;">
+            <tr style="border-bottom: 1px solid #38bdf8;"><th style="padding:5px;">Month</th><th>Anchor Date</th><th>Mnemonic</th></tr>
+            <tr><td style="padding:5px;">Jan</td><td>Jan 3</td><td>Always Jan 3</td></tr>
+            <tr><td style="padding:5px;">Feb</td><td>Feb 0</td><td>Feb 0 (Jan 31)</td></tr>
+            <tr><td style="padding:5px;">Mar</td><td>Mar 0</td><td>Mar 0 (Last day of Feb)</td></tr>
+            <tr><td style="padding:5px;">Apr</td><td>Apr 4</td><td>Even month (4/4)</td></tr>
+            <tr><td style="padding:5px;">May</td><td>May 9</td><td>"I work 9-to-5..."</td></tr>
+            <tr><td style="padding:5px;">Jun</td><td>Jun 6</td><td>Even month (6/6)</td></tr>
+            <tr><td style="padding:5px;">Jul</td><td>Jul 11</td><td>"...7-Eleven"</td></tr>
+            <tr><td style="padding:5px;">Aug</td><td>Aug 8</td><td>Even month (8/8)</td></tr>
+            <tr><td style="padding:5px;">Sep</td><td>Sep 5</td><td>"I work 9-to-5..."</td></tr>
+            <tr><td style="padding:5px;">Oct</td><td>Oct 10</td><td>Even month (10/10)</td></tr>
+            <tr><td style="padding:5px;">Nov</td><td>Nov 7</td><td>"...7-Eleven"</td></tr>
+            <tr><td style="padding:5px;">Dec</td><td>Dec 12</td><td>Even month (12/12)</td></tr>
+          </table>
+
+          <div style="background: rgba(248, 113, 113, 0.1); border-left: 4px solid #f87171; padding: 10px 15px; margin-bottom: 20px;">
+            <h4 style="margin-top:0; color:#f87171; margin-bottom:5px;">The Leap Year Jan/Feb Adjustment</h4>
+            <p style="margin:0; font-size:0.9em;">Because we are using simplified anchors for Jan 3 and Feb 0, we must adjust for leap years at the very end. <strong>If it is a leap year AND the date is in Jan or Feb, simply subtract 1 day from your final answer.</strong></p>
+          </div>
+
+          <div style="background: rgba(56, 189, 248, 0.1); padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+            <h3 style="margin-top:0; margin-bottom:10px; color:#38bdf8;">Example 1: A Standard Date (July 20, 2027)</h3>
+            <p style="margin-bottom:5px;"><strong>Century:</strong> 2000s anchor is Tuesday (2).</p>
+            <p style="margin-bottom:5px;"><strong>Year (27):</strong><br>
+            • 27 is odd, so add 11. (27 + 11 = 38).<br>
+            • Divide by 2. (38 ÷ 2 = 19).<br>
+            • 19 is odd, so add 11 again. (19 + 11 = 30).<br>
+            • The next highest multiple of 7 is 35. The gap is 5. (35 - 30 = 5).<br>
+            • Add 5 to the century anchor (Tuesday/2): 2 + 5 = 7 (which wraps to 0 = Sunday). Doomsday for 2027 is Sunday!</p>
+            <p style="margin-bottom:0;"><strong>Target Date (July 20):</strong> The July anchor is July 11.<br>
+            • Since July 11 is a Sunday, count forward to July 20.<br>
+            • July 20 is 9 days after July 11 (20 - 11 = 9).<br>
+            • Simplify 9 by subtracting a week: 9 - 7 = 2 days.<br>
+            • Count 2 days forward from Sunday: Monday, <strong>Tuesday!</strong></p>
+          </div>
+
+          <div style="background: rgba(248, 113, 113, 0.1); padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+            <h3 style="margin-top:0; margin-bottom:10px; color:#f87171;">Example 2: A Leap Year Jan/Feb (Jan 27, 2024)</h3>
+            <p style="margin-bottom:5px;"><strong>Century:</strong> 2000s anchor is Tuesday (2).</p>
+            <p style="margin-bottom:5px;"><strong>Year (24):</strong><br>
+            • 24 is even, do nothing. Divide by 2. (24 ÷ 2 = 12).<br>
+            • 12 is even, do nothing.<br>
+            • The next highest multiple of 7 is 14. The gap is 2. (14 - 12 = 2).<br>
+            • Add 2 to the century anchor (Tuesday/2): 2 + 2 = 4 (Thursday). Doomsday for 2024 is Thursday!</p>
+            <p style="margin-bottom:5px;"><strong>Target Date (Jan 27):</strong> The Jan anchor is Jan 3.<br>
+            • Since Jan 3 is a Thursday, count forward to Jan 27.<br>
+            • Jan 27 is 24 days after Jan 3. (27 - 3 = 24).<br>
+            • Simplify 24 by subtracting three weeks (24 - 21 = 3 days).<br>
+            • Count 3 days forward from Thursday: Friday, Saturday, Sunday.</p>
+            <p style="margin-bottom:0;"><strong>The Adjustment!</strong><br>
+            • Is 2024 a leap year? Yes! Is the date in Jan or Feb? Yes!<br>
+            • Subtract 1 day from Sunday. <strong>Saturday!</strong></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Cheat Sheet -->
+    <div class="floating-cheat-sheet" style="width: 340px; font-size: 0.9em; color: #94a3b8; text-align: left; background: rgba(0,0,0,0.3); backdrop-filter: blur(10px); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+      <h3 style="color: #38bdf8; margin-top: 0; margin-bottom: 15px;">Cheat Sheet</h3>
+      <div id="cheat-days" style="margin-bottom: 10px;">
+        <strong>Days:</strong> 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
+      </div>
+      <div id="cheat-century" style="margin-bottom: 10px;">
+        <strong>Centuries (Year/100 % 4):</strong><br>
+        0 = Tuesday<br>
+        1 = Sunday<br>
+        2 = Friday<br>
+        3 = Wednesday
+      </div>
+      <div id="cheat-year" style="margin-bottom: 10px;">
+        <strong>Year:</strong> Odd+11 (Gap to next 7)
+      </div>
+      <div id="cheat-anchors" style="margin-bottom: 20px;">
+        <strong>Anchors:</strong><br>
+        Jan 3, Feb 0, Mar 0, 4/4, 9/5, 6/6, 11/7, 8/8, 5/9, 10/10, 7/11, 12/12
+      </div>
+      
+      <div id="cheat-examples">
+        <h4 style="color: #38bdf8; margin-bottom: 10px;">Quick Examples</h4>
+      <div style="font-size: 0.85em; background: rgba(255,255,255,0.05); padding: 10px; border-radius: 8px; margin-bottom: 10px;">
+        <strong>July 4, 1776 (Standard)</strong><br>
+        Century (17): 17%4 = 1 &rarr; Sun (0)<br>
+        Year (76): Even/div2=38. Even. Next 7 is 42. Gap is 4.<br>
+        0 + 4 = 4 (Thursday Doomsday)<br>
+        Target (Jul 4): Anchor is Jul 11. Jul 4 is 7 days before Jul 11. Thursday - 7 days = <strong>Thursday!</strong>
+      </div>
+      <div style="font-size: 0.85em; background: rgba(248, 113, 113, 0.1); padding: 10px; border-radius: 8px;">
+        <strong>Jan 1, 2024 (Leap Year)</strong><br>
+        Century (20): 20%4 = 0 &rarr; Tue (2)<br>
+        Year (24): Even/div2=12. Even. Gap to 14 is 2.<br>
+        2 + 2 = 4 (Thursday Doomsday)<br>
+        Target (Jan 1): Anchor is Jan 3. 2 days before Thursday = Tuesday.<br>
+        <span style="color:#f87171; font-weight:bold;">Leap Year Jan/Feb!</span> Subtract 1. <strong>Monday!</strong>
+      </div>
+      </div>
+    </div>
+
+    <!-- We link our JavaScript file at the end so it runs after the HTML is loaded -->
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
